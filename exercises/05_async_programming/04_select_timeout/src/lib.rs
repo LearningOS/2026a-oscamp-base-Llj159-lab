@@ -19,22 +19,21 @@ pub async fn with_timeout<F, T>(future: F, timeout_ms: u64) -> Option<T>
 where
     F: Future<Output = T>,
 {
-    // TODO: Use tokio::select! to race between future and sleep
-    // Or use tokio::time::timeout
-    todo!()
+    tokio::time::timeout(Duration::from_millis(timeout_ms), future)
+        .await
+        .ok()
 }
 
 /// Race two async tasks, return the result of whichever finishes first.
-///
-/// Hint: Use `tokio::select!` macro.
 pub async fn race<F1, F2, T>(f1: F1, f2: F2) -> T
 where
     F1: Future<Output = T>,
     F2: Future<Output = T>,
 {
-    // TODO: Use tokio::select! to wait for f1 and f2
-    // Return the result of whichever completes first
-    todo!()
+    tokio::select! {
+        res = f1 => res,
+        res = f2 => res,
+    }
 }
 
 #[cfg(test)]
